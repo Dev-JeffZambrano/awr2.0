@@ -1,6 +1,4 @@
-# AWR — Aplicativo Web Resiliente
-
-Sistema web académico para **facturación y análisis histórico de ventas en supermercados bajo alta latencia**.
+# AWR — Aplicativo Web Resiliente para facturación y análisis histórico de ventas en supermercado bajo alta latencia
 
 Stack:
 
