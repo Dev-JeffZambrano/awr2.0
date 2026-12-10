@@ -29,30 +29,15 @@ Puerto libre recomendado: **80** (Apache), **5433** (PostgreSQL), **15433** (Tox
 
 ---
 
-## 2. Credenciales de prueba (por rol)
-
-Después de restaurar la base y ejecutar el script de credenciales (paso 6), usar:
-
-| Rol | Usuario | Contraseña | Destino al iniciar sesión |
-|---|---|---|---|
-| **Administrador** | `jzambrano` | `AwrDemo2026*` | `dashboardAdministrador.php` |
-| **Administrativo** | `rsaenz` | `AwrDemo2026*` | `dashboardAdministrativo.php` |
-| **Operador** | `asaenz` | `AwrDemo2026*` | `dashboardOperador.php` |
-
-Usuarios adicionales (misma clave `AwrDemo2026*`):
-
-- Administrativo: `iramirez`
-- Operador: `azambrano`, `gzambrano`, `rzambrano`
-
-> `ezambrano` está inactivo a propósito; no debe poder iniciar sesión.
-
-### Módulos relevantes por rol
+## 2. Módulos por rol
 
 **Administrador:** dashboard, monitoreo (resiliencia / Redpanda), servicios, bases de datos, usuarios y accesos, clientes, configuración, portafolio.
 
 **Administrativo:** dashboard, cartera de clientes, catálogo de precios, analítica.
 
 **Operador:** dashboard, punto de venta (facturación resiliente), facturas emitidas, catálogo, stock, fichero de clientes.
+
+Las claves de acceso **no se publican** en este README. Se gestionan en la base de datos y desde el módulo **Usuarios y accesos** del Administrador (crear / restablecer).
 
 ---
 
@@ -173,24 +158,14 @@ docker compose up -d postgres
 Get-Content -Raw .\database\awr_db.sql | docker exec -i awr_postgres psql -U awr_user -d awr_db
 ```
 
-### Paso 8 — Credenciales de prueba
-
-Con contenedores arriba y `.env` listo:
-
-```powershell
-php tools\setup\establecer-credenciales-prueba.php
-```
-
-Salida esperada: `OK` para los usuarios demo y la clave `AwrDemo2026*`.
-
-### Paso 9 — Apache / WampServer
+### Paso 8 — Apache / WampServer
 
 1. Abrir WampServer (icono verde).
 2. Confirmar PHP **8.3** y extensión **pgsql / pdo_pgsql** activas.
 3. Abrir: [http://localhost/awr/login.php](http://localhost/awr/login.php)
-4. Iniciar sesión con un usuario de la tabla de credenciales.
+4. Iniciar sesión con un usuario existente en la base (las claves las define el Administrador).
 
-### Paso 10 — (Recomendado) Consumidor de facturas pendientes
+### Paso 9 — (Recomendado) Consumidor de facturas pendientes
 
 Para materializar ventas diferidas cuando hay latencia alta:
 
@@ -215,7 +190,6 @@ Herramientas auxiliares (CLI, no por navegador):
 |---|---|
 | `tools/toxiproxy/latencia.ps1` | Activar / quitar latencia artificial |
 | `tools/consumidor/facturasPendientes.php` | Consumir cola Redpanda |
-| `tools/setup/establecer-credenciales-prueba.php` | Resetear claves demo |
 
 ---
 
@@ -256,8 +230,6 @@ La entrega pide un ZIP con fuentes + base + instrucciones.
 ```powershell
 docker exec awr_postgres pg_dump -U awr_user -d awr_db --no-owner --no-acl -F p -f /tmp/awr_db.sql
 docker cp awr_postgres:/tmp/awr_db.sql .\database\awr_db.sql
-php tools\setup\establecer-credenciales-prueba.php
-# volver a exportar el dump si acabas de resetear claves
 ```
 
 2. Crear ZIP **sin** incluir:
@@ -291,7 +263,7 @@ php tools\setup\establecer-credenciales-prueba.php
 |---|---|
 | `No se encontró el archivo .env` | Copiar `.env.example` → `.env` |
 | Error PDO / connection refused | `docker compose ps` y puerto `5433` |
-| Login falla con clave demo | Ejecutar `php tools/setup/establecer-credenciales-prueba.php` |
+| Login falla | Verificar usuario activo y restablecer clave desde Usuarios y accesos (Administrador) |
 | Página en blanco | Extensión `pgsql` en Wamp; logs de Apache |
 | `composer install` falla | PHP 8.3 en PATH; Composer instalado |
 | ClickHouse no arranca | Falta `tools/clickhouse/powerbi-reader.xml` |
